@@ -44,7 +44,7 @@ GUIDES = [
     dict(id="esim", slug="china-esim-internet-guide", card=None, mark="网", main_app="esim", also=["translate"], faq=[1],
          related=["apps", "alipay", "hotel", "metro"]),
     dict(id="metro", slug="how-to-ride-the-metro-in-china", card="metro", mark="地铁", setup=["alipay", "amap"], faq=[],
-         related=["bike", "alipay", "apps"]),
+         related=["bike", "alipay", "apps", "hotel"]),
     dict(id="bike", slug="shared-bikes-china", card="bike", mark="单车", setup=["alipay"], faq=[],
          related=["metro", "alipay", "apps"]),
     dict(id="xlb", slug="how-to-eat-xiaolongbao", card="xlb", mark="小笼包", faq=[3],
@@ -60,7 +60,7 @@ GUIDES = [
 ]
 BY_ID = {g["id"]: g for g in GUIDES}
 GROUPS = [("money", ["alipay", "apps", "esim", "hotel"]), ("move", ["metro", "bike"]), ("food", ["dianping", "xlb", "douzhi", "hotpot"]), ("daily", ["water", "toilet"])]
-STARTERS = [BY_ID[i] for i in ("alipay", "apps", "esim")]   # linked from every visa page
+STARTERS = [BY_ID[i] for i in ("alipay", "apps", "esim", "hotel")]   # linked from every visa page
 
 # Search-facing copy: title / meta description / H1. Every fact here is already in content-*.js.
 META = {

@@ -78,7 +78,23 @@ def country(lang, c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, so
 
 
 def _related(c, D, country_url, e, lang="en"):
-    same = [x for x in D.COUNTRIES if x["region"] == c["region"] and x["slug"] != c["slug"]][:10]
+    same = [x for x in D.COUNTRIES if x["region"] == c["region"] and x["slug"] != c["slug"]]
+    # ASEAN passports were late in the Asia list, so "first 10 in the region"
+    # never linked to the Philippines and other ASEAN visa pages. Prefer ASEAN
+    # neighbours for those countries, then fill from the same region.
+    if c.get("asean"):
+        asean = [x for x in D.COUNTRIES if x.get("asean") and x["slug"] != c["slug"]]
+        seen, mixed = set(), []
+        for x in asean + same:
+            if x["slug"] in seen:
+                continue
+            seen.add(x["slug"])
+            mixed.append(x)
+            if len(mixed) >= 10:
+                break
+        same = mixed
+    else:
+        same = same[:10]
     links = "".join('<a href="%s">%s</a>' % (country_url(lang, x["slug"]), e(x["en"] if lang == "en" else x[lang])) for x in same)
     return links
 
@@ -106,7 +122,7 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
 <h2>What to have ready at the border</h2>
 <ul>
 <li><strong>An ordinary passport</strong> valid for your whole stay. Emergency and temporary travel documents do not qualify. Your airline may apply stricter validity checks, so ask them.</li>
-<li><strong>Proof that matches your purpose.</strong> Officials recommend carrying a return or onward flight and your hotel bookings; for business, an invitation letter.</li>
+<li><strong>Proof that matches your purpose.</strong> Officials recommend carrying a return or onward flight and your <a href="/guide/cheaper-hotel-booking-china.html">hotel bookings</a>; for business, an invitation letter.</li>
 <li><strong>The arrival card.</strong> Since November 2025 you can fill it in online before you land, instead of on paper in the hall.</li>
 <li>You do not need to register with an embassy beforehand, and you can use any open airport, land crossing or seaport.</li>
 </ul>
@@ -149,7 +165,7 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
 <h2>What to have ready at the border</h2>
 <ul>
 <li><strong>An ordinary passport</strong> valid for your whole stay. Your airline may apply stricter validity checks.</li>
-<li><strong>A return or onward ticket and your hotel bookings.</strong> You may be asked about your plans.</li>
+<li><strong>A return or onward ticket and your <a href="/guide/cheaper-hotel-booking-china.html">hotel bookings</a>.</strong> You may be asked about your plans.</li>
 <li><strong>The arrival card.</strong> Since November 2025 you can fill it in online before you land.</li>
 </ul>
 <h2>What it does not cover</h2>
@@ -288,7 +304,7 @@ def _country_local(lang, c, D, fmt_date, say_cards, faq_block, cta, sources, e):
 <h2>入国審査で準備しておくもの</h2>
 <ul>
 <li><strong>一般旅券</strong>。滞在期間中ずっと有効であること。緊急旅券などは対象外。航空会社がより厳しく残存期間を確認する場合があるので、事前に確認を。</li>
-<li><strong>目的に合った書類</strong>。帰りの航空券やホテルの予約、商用なら招へい状の携帯が推奨されています。</li>
+<li><strong>目的に合った書類</strong>。帰りの航空券や<a href="/ja/guide/cheaper-hotel-booking-china.html">ホテルの予約</a>、商用なら招へい状の携帯が推奨されています。</li>
 <li><strong>入国カード</strong>。2025年11月からは、着陸前にオンラインで記入できるようになりました。</li>
 <li>大使館への事前届け出は不要。開放されている空港・陸路・港ならどこからでも入国できます。</li>
 </ul>
@@ -320,7 +336,7 @@ def _country_local(lang, c, D, fmt_date, say_cards, faq_block, cta, sources, e):
 <h2>입국심사 준비물</h2>
 <ul>
 <li><strong>일반여권</strong>. 체류 기간 내내 유효해야 합니다. 긴급여권 등은 대상이 아닙니다. 항공사가 더 엄격하게 잔여 기간을 확인할 수 있으니 미리 문의하세요.</li>
-<li><strong>목적에 맞는 서류</strong>. 귀국 항공권과 호텔 예약, 비즈니스라면 초청장을 지참하도록 권장됩니다.</li>
+<li><strong>목적에 맞는 서류</strong>. 귀국 항공권과 <a href="/ko/guide/cheaper-hotel-booking-china.html">호텔 예약</a>, 비즈니스라면 초청장을 지참하도록 권장됩니다.</li>
 <li><strong>입국카드</strong>. 2025년 11월부터 착륙 전에 온라인으로 작성할 수 있습니다.</li>
 <li>대사관에 미리 신고할 필요는 없고, 개방된 공항·육로·항구 어디로든 입국할 수 있습니다.</li>
 </ul>
