@@ -125,7 +125,7 @@ build_visa.py   生成页面 + 重写 sitemap.xml：python build_visa.py
 
 **政策变了怎么改：** 改 `visa_data.py`（国家的 `scheme`、`end`、`transit` 等字段），把 `CHECKED` 改成当天日期，运行 `python build_visa.py`，连同生成的 `visa/ ja/visa/ ko/visa/ sitemap.xml` 一起提交。IndexNow 工作流现在直接读 sitemap.xml，新增页面不用再手动加进 urlList。
 
-**必须盯的日期：** 48 国的 30 天免签目前到 **2026-12-31**（俄罗斯到 2027-12-31，布鲁内无期限）。去年的延期通知是 11 月初发的，今年 11 月留意外交部领事司公告，延期后改 `UNILATERAL_END` 重新生成；如果没延期，页面必须在 1 月 1 日前改掉。
+**必须盯的日期：** 2026-12-01 外交部通知，49 国（含俄罗斯）的单方面免签已延期至 **2028-12-31 24时**（布鲁内无期限）。下次到期前留意外交部领事司公告，延期后改 `UNILATERAL_END`、`RUSSIA_END` 重新生成。签证申请人的指纹豁免和签证费减免是另一项政策，目前到 2026-12-31，对应 `FEE_END`。
 
 **刻意没写的：** 厄瓜多尔、汤加的互免条件（官方表格不完整）；"香港/澳门算第三地"没有找到官方示例，页面里只写"常见做法，订票前问航空公司"。
 
@@ -146,4 +146,4 @@ build_guides.py   页面清单（GUIDES）、每页的 title / description / H1�
 - `UPDATED` 是文章页的发布 / 修改日期（页面上显示、结构化数据、sitemap 的 lastmod），改了文案就改这个日期。
 - `build_visa.py` 和 `build_guides.py` 共用 `write_sitemap()`，先跑哪个都会得到完整的 sitemap。签证页模板改动后改 `build_visa.py` 里的 `PAGES_UPDATED`；`visa_data.py` 的 `CHECKED` 只在**重新核对过官方政策**后才改。
 
-**签证页的到期提示**：凡是 `visa_data.py` 里结束日期等于 `UNILATERAL_END`（目前 2026-12-31）的 30 天免签国家，国家页顶部会自动显示红色到期提示；签证索引页也有一条总提示；需签证 / 过境国家页会提示指纹豁免和签证费减免同样在这天到期。延期公告出来后改 `UNILATERAL_END` 和 `CHECKED` 再跑 `python build_visa.py`，提示里的日期会自动更新。
+**签证页的到期提示**：凡是 `visa_data.py` 里结束日期等于 `UNILATERAL_END`（目前 2028-12-31）的 30 天免签国家，国家页顶部会自动显示延期提示；签证索引页也有一条总提示；需签证 / 过境国家页会用红色提示指纹豁免和签证费减免在 `FEE_END`（目前 2026-12-31）到期。延期公告出来后改 `UNILATERAL_END` 和 `CHECKED` 再跑 `python build_visa.py`，提示里的日期会自动更新。
