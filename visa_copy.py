@@ -34,15 +34,13 @@ def checked_html(lang, D, fmt_date, e):
 # Policies that currently end on UNILATERAL_END. Shown as a box near the top of the page, so nobody
 # books a January trip on a rule that may lapse. Text sticks to what visa_data.py and the FAQs already say.
 EXPIRY = {
-    "en": ("Heads-up: this visa-free policy is currently set to end on {end}.",
-           "That is the end date in force when we last checked ({checked}). China has extended its visa-free list several times since 2023, "
-           "but an extension is not guaranteed. If any part of your trip falls after {end}, check with the Chinese embassy or consulate before you book."),
-    "ja": ("注意：このビザ免除の現在の期限は{end}です。",
-           "最終確認日（{checked}）時点の期限です。2023年以降何度も延長されてきましたが、延長が保証されているわけではありません。"
-           "旅程が{end}より後にかかる場合は、予約前に在日中国大使館・総領事館で確認してください。"),
-    "ko": ("주의: 이 무비자 정책의 현재 기한은 {end}입니다.",
-           "마지막 확인일({checked}) 기준 기한입니다. 여러 차례 연장돼 왔지만 연장이 보장되는 것은 아닙니다. "
-           "여행 일정이 {end} 이후에 걸리면 예약 전에 주한 중국대사관·총영사관에서 확인하세요."),
+    "en": ("Update: China has extended this visa-free policy to {end}.",
+           "On 1 December 2026 the Ministry of Foreign Affairs announced that the unilateral visa-free policy for 49 countries "
+           "now runs until 24:00 on 31 December 2028. Last checked {checked}."),
+    "ja": ("更新：中国はこのビザ免除を{end}まで延長しました。",
+           "2026年12月1日、外交部は49か国を対象とする一方的なビザ免除政策を2028年12月31日24時まで延長すると発表しました。最終確認日：{checked}。"),
+    "ko": ("업데이트: 중국이 이 무비자 정책을 {end}까지 연장했습니다.",
+           "2026년 12월 1일 외교부는 49개국에 대한 일방적 무비자 정책을 2028년 12월 31일 24시까지 연장한다고 발표했습니다. 마지막 확인일: {checked}."),
 }
 FEE_EXPIRY = {
     "en": "Heads-up: the fingerprint waiver and reduced visa fees are currently set to end on {end}. Applying after that? Check the current fee and requirements with the visa center when you apply.",
@@ -52,11 +50,11 @@ FEE_EXPIRY = {
 def expiry_box(lang, D, fmt_date, e):
     head, body = EXPIRY[lang]
     f = dict(end=fmt_date(D.UNILATERAL_END, lang), checked=fmt_date(D.CHECKED, lang))
-    return '<p class="note expiry" role="note"><strong>%s</strong> %s</p>' % (e(head.format(**f)), e(body.format(**f)))
+    return '<p class="note" role="note"><strong>%s</strong> %s</p>' % (e(head.format(**f)), e(body.format(**f)))
 
 
 def fee_note(D, fmt_date, e):
-    return '<p class="note expiry">%s</p>' % e(FEE_EXPIRY["en"].format(end=fmt_date(D.UNILATERAL_END, "en")))
+    return '<p class="note expiry">%s</p>' % e(FEE_EXPIRY["en"].format(end=fmt_date(D.FEE_END, "en")))
 
 
 def sorted_by(countries, lang):
@@ -146,7 +144,7 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
             ("Do children with %s passports need a visa?" % n, "No. The same rules apply to children travelling on their own passport."),
         ]
         srcs = ["nia_unilateral", "embassy_faq"] + (["mfa_uk_ca"] if c["slug"] in ("united-kingdom", "canada") else []) + \
-               (["mfa_russia"] if c["slug"] == "russia" else []) + ["arrival_card"]
+               ([] if c["end"] == "none" else ["mfa_extend_2028"]) + ["arrival_card"]
 
     elif s == "mutual":
         days = STAY_DAYS[c["stay"]]
@@ -372,7 +370,7 @@ HUB_T = {
         label="Your passport", ph="Choose a country…", more="Full rules for this passport →",
         s_uni="30 days visa-free", s_mut="mutual exemption", s_tr="240-hour transit", s_end="30-day list ends",
         ways="Four ways in", ways_body="""<ul>
-<li><strong>30-day visa-free list</strong> ({n_uni} countries). China's own, one-sided policy. Tourism, business, family, exchange visits and transit, 30 days per entry. Runs until {end} (Russia until {rus}).</li>
+<li><strong>30-day visa-free list</strong> ({n_uni} countries). China's own, one-sided policy. Tourism, business, family, exchange visits and transit, 30 days per entry. Runs until {end}.</li>
 <li><strong>Mutual visa exemption</strong> ({n_mut} countries). Agreements between governments, with no end date. Usually 30 days per stay.</li>
 <li><strong>240-hour visa-free transit</strong> ({n_tr} countries). Up to 10 days if you fly on to a third country or region, in {prov} provinces.</li>
 <li><strong>Everyone else</strong> needs a visa, apart from 24-hour airside transit and some group-tour schemes.</li>
@@ -393,7 +391,7 @@ HUB_T = {
                uni_d="On China's 30-day visa-free list until {end}.", mut_d="Mutual visa exemption agreement, no end date.", tr_d="Not on the 30-day list, but eligible for 240-hour transit to a third country.", visa_d="Not on any visa-free or transit list."),
         faqs=[("Which countries can enter China without a visa in 2026?", "50 countries are on China's 30-day visa-free list, including the UK, Canada, Australia, Japan, South Korea and most of Europe. 27 more have mutual exemption agreements, such as Singapore, Thailand and Malaysia."),
               ("Do Americans need a visa for China?", "Yes, for a normal visit. US passports are not on the 30-day list, but they can use 240-hour visa-free transit when flying on to a third country."),
-              ("When does China's visa-free policy end?", "For 48 of the 50 countries, currently on 31 December 2026. Russia's runs to 31 December 2027 and Brunei's has no end date. China has extended the list several times since 2023.")],
+              ("When does China's visa-free policy end?", "For 49 of the 50 countries, including Russia, on 31 December 2028. On 1 December 2026 China extended the policy from the end of 2026. Brunei's has no end date.")],
     ),
     "ja": dict(
         title="中国ビザは必要？パスポート別チェッカー（2026年最新）",
@@ -402,7 +400,7 @@ HUB_T = {
         label="パスポートの国", ph="国を選択…", more="このパスポートの詳しいルール →",
         s_uni="30日ビザ免除", s_mut="相互ビザ免除", s_tr="240時間トランジット", s_end="30日免除の期限",
         ways="入国の4つのパターン", ways_body="""<ul>
-<li><strong>30日ビザ免除</strong>（{n_uni}か国）。中国側の一方的な政策。観光・商用・親族訪問・交流・トランジットで1回30日。期限は{end}（ロシアは{rus}）。</li>
+<li><strong>30日ビザ免除</strong>（{n_uni}か国）。中国側の一方的な政策。観光・商用・親族訪問・交流・トランジットで1回30日。期限は{end}。</li>
 <li><strong>相互ビザ免除協定</strong>（{n_mut}か国）。政府間の協定で期限なし。多くは1回30日。</li>
 <li><strong>240時間トランジットビザ免除</strong>（{n_tr}か国）。第三国・地域へ乗り継ぐなら、{prov}の省・市で最大10日。</li>
 <li><strong>それ以外</strong>はビザが必要（24時間以内の空港内トランジットや一部の団体旅行を除く）。</li>
@@ -423,7 +421,7 @@ HUB_T = {
                uni_d="中国の30日ビザ免除リスト対象（期限{end}）。", mut_d="相互ビザ免除協定（期限なし）。", tr_d="30日免除の対象外。第三国へ乗り継ぐ240時間トランジットは可。", visa_d="ビザ免除・トランジットのどのリストにもありません。"),
         faqs=[("2026年に中国へビザなしで行ける国は？", "30日ビザ免除は日本、韓国、イギリス、カナダ、オーストラリア、欧州の大半など50か国。ほかにシンガポール、タイ、マレーシアなど27か国が相互免除協定の対象です。"),
               ("アメリカ人は中国ビザが必要？", "通常の訪問では必要です。ただし第三国へ乗り継ぐ場合は240時間トランジットビザ免除を使えます。"),
-              ("中国のビザ免除はいつまで？", "50か国のうち48か国は現在2026年12月31日まで。ロシアは2027年12月31日まで、ブルネイは期限なし。2023年以降、何度も延長されています。")],
+              ("中国のビザ免除はいつまで？", "50か国のうち、ロシアを含む49か国は2028年12月31日まで。2026年12月1日に2026年末から延長されました。ブルネイは期限なし。")],
     ),
     "ko": dict(
         title="중국 비자 필요할까? 여권별 무비자 확인 (2026년 최신)",
@@ -432,7 +430,7 @@ HUB_T = {
         label="여권 국가", ph="국가 선택…", more="이 여권의 자세한 규칙 →",
         s_uni="30일 무비자", s_mut="상호 비자 면제", s_tr="240시간 경유", s_end="30일 무비자 기한",
         ways="입국 방법 4가지", ways_body="""<ul>
-<li><strong>30일 무비자</strong>({n_uni}개국). 중국의 일방적 정책. 관광·비즈니스·친지 방문·교류·경유로 1회 30일. 기한은 {end}(러시아는 {rus}).</li>
+<li><strong>30일 무비자</strong>({n_uni}개국). 중국의 일방적 정책. 관광·비즈니스·친지 방문·교류·경유로 1회 30일. 기한은 {end}.</li>
 <li><strong>상호 비자 면제 협정</strong>({n_mut}개국). 정부 간 협정으로 기한 없음. 대부분 1회 30일.</li>
 <li><strong>240시간 무비자 경유</strong>({n_tr}개국). 제3국·지역으로 가는 경우 {prov}개 성·시에서 최대 10일.</li>
 <li><strong>그 외</strong>는 비자 필요(24시간 이내 공항 내 경유, 일부 단체 관광 제외).</li>
@@ -453,7 +451,7 @@ HUB_T = {
                uni_d="중국 30일 무비자 대상 (기한 {end}).", mut_d="상호 비자 면제 협정 (기한 없음).", tr_d="30일 무비자 대상은 아니지만, 제3국으로 가는 240시간 경유는 가능.", visa_d="무비자·경유 목록 어디에도 없습니다."),
         faqs=[("2026년 중국 무비자 입국 가능한 나라는?", "30일 무비자는 한국, 일본, 영국, 캐나다, 호주, 유럽 대부분 등 50개국. 그 밖에 싱가포르, 태국, 말레이시아 등 27개국이 상호 면제 협정 대상입니다."),
               ("미국인은 중국 비자가 필요한가요?", "일반 방문에는 필요합니다. 다만 제3국으로 가는 경우 240시간 무비자 경유를 이용할 수 있습니다."),
-              ("중국 무비자는 언제까지인가요?", "50개국 중 48개국은 현재 2026년 12월 31일까지. 러시아는 2027년 12월 31일까지, 브루나이는 기한이 없습니다. 2023년 이후 여러 차례 연장됐습니다.")],
+              ("중국 무비자는 언제까지인가요?", "50개국 중 러시아를 포함한 49개국은 2028년 12월 31일까지입니다. 2026년 12월 1일에 2026년 말에서 연장됐습니다. 브루나이는 기한이 없습니다.")],
     ),
 }
 
@@ -472,13 +470,13 @@ FEAT_T = {
                mut="비자 불필요: {stay}·기한 없음", tr="비자 필요·240시간 경유 가능", visa="비자 필요"),
 }
 HUB_EXPIRY = {
-    "en": ("Heads-up: the 30-day list currently ends on {end} for {n_end} of its {n_uni} countries.",
-           "Russia's runs to {rus} and Brunei's has no end date. China has extended the list several times since 2023, but an extension is not guaranteed. "
-           "Travelling after {end}? Check again before you book."),
-    "ja": ("注意：30日ビザ免除は、{n_uni}か国のうち{n_end}か国で現在{end}が期限です。",
-           "ロシアは{rus}まで、ブルネイは期限なし。2023年以降何度も延長されてきましたが、延長が保証されているわけではありません。{end}より後に旅行するなら、予約前に改めて確認してください。"),
-    "ko": ("주의: 30일 무비자는 {n_uni}개국 중 {n_end}개국의 현재 기한이 {end}입니다.",
-           "러시아는 {rus}까지, 브루나이는 기한이 없습니다. 2023년 이후 여러 차례 연장됐지만 연장이 보장되는 것은 아닙니다. {end} 이후에 여행한다면 예약 전에 다시 확인하세요."),
+    "en": ("Update: the 30-day visa-free list now runs until {end} for {n_end} of its {n_uni} countries.",
+           "On 1 December 2026 the Ministry of Foreign Affairs announced that the unilateral visa-free policy for 49 countries, "
+           "Russia included, is extended until 24:00 on 31 December 2028. Brunei's has no end date."),
+    "ja": ("更新：30日ビザ免除は、{n_uni}か国のうち{n_end}か国で{end}まで延長されました。",
+           "2026年12月1日、外交部はロシアを含む49か国を対象とする一方的なビザ免除政策を2028年12月31日24時まで延長すると発表しました。ブルネイは期限なし。"),
+    "ko": ("업데이트: 30일 무비자는 {n_uni}개국 중 {n_end}개국이 {end}까지 연장됐습니다.",
+           "2026년 12월 1일 외교부는 러시아를 포함한 49개국에 대한 일방적 무비자 정책을 2028년 12월 31일 24시까지 연장한다고 발표했습니다. 브루나이는 기한이 없습니다."),
 }
 
 
@@ -524,7 +522,7 @@ def hub(lang, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sources, 
                  % (len(uni), e(T["s_uni"]), len(mut), e(T["s_mut"]), sum(1 for c in D.COUNTRIES if c["transit"]), e(T["s_tr"]), e(end), e(T["s_end"])))
     hx_head, hx_body = HUB_EXPIRY[lang]
     hx = dict(end=end, rus=rus, n_uni=len(uni), n_end=sum(1 for c in uni if end_of(c, D) == D.UNILATERAL_END))
-    parts.append('<p class="note expiry" role="note"><strong>%s</strong> %s</p>' % (e(hx_head.format(**hx)), e(hx_body.format(**hx))))
+    parts.append('<p class="note" role="note"><strong>%s</strong> %s</p>' % (e(hx_head.format(**hx)), e(hx_body.format(**hx))))
     parts.append(featured_html(lang, D, BY, country_url, fmt_date, e))
 
     rows_uni = "".join('<tr><td>%s</td><td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>' % (
@@ -551,7 +549,7 @@ def hub(lang, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sources, 
     faq_html, faq_ld = faq_block(lang, T["faqs"])
     parts.append(faq_html)
     parts.append(cta(lang))
-    parts.append(sources(lang, ["nia_unilateral", "embassy_faq", "mfa_mutual", "nia_mutual", "nia_transit", "nia_regional"]))
+    parts.append(sources(lang, ["nia_unilateral", "mfa_extend_2028", "embassy_faq", "mfa_mutual", "nia_mutual", "nia_transit", "nia_regional"]))
 
     js_strings = {k: T["v"][k] for k in T["v"]}
     js_strings.update(more=T["more"], stamp=STAMP, cls=VCLASS)

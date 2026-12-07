@@ -2,9 +2,10 @@
 # Checked against official pages on CHECKED. Things we could not verify officially are left out on purpose
 # (Ecuador's and Tonga's mutual-exemption terms; an official example of HK/Macau as the transit "third region").
 
-CHECKED = "2026-09-17"
-UNILATERAL_END = "2026-12-31"      # 48 of the 50 countries
-RUSSIA_END = "2027-12-31"
+CHECKED = "2026-12-08"
+UNILATERAL_END = "2028-12-31"      # 49 of the 50 countries (incl. Russia); MFA notice 1 Dec 2026
+RUSSIA_END = "2028-12-31"          # Russia is in the 49; was 2027-12-31 before the Dec 2026 extension
+FEE_END = "2026-12-31"             # fingerprint waiver and reduced visa fees for visa applicants (separate policy)
 TRANSIT_PORTS = 65
 TRANSIT_PROVINCES = 24
 
@@ -62,7 +63,7 @@ COUNTRIES = [
     C("oman", "Oman", "Omani citizens", "オマーン", "오만", "unilateral", "me", False, "2025-06-09"),
     C("kuwait", "Kuwait", "Kuwaiti citizens", "クウェート", "쿠웨이트", "unilateral", "me", False, "2025-06-09"),
     C("bahrain", "Bahrain", "Bahraini citizens", "バーレーン", "바레인", "unilateral", "me", False, "2025-06-09"),
-    C("russia", "Russia", "Russian citizens", "ロシア", "러시아", "unilateral", "eu", True, "2025-09-15", end="2027-12-31"),
+    C("russia", "Russia", "Russian citizens", "ロシア", "러시아", "unilateral", "eu", True, "2025-09-15", end="2028-12-31"),
     C("sweden", "Sweden", "Swedish citizens", "スウェーデン", "스웨덴", "unilateral", "eu", True, "2025-11-10"),
     C("united-kingdom", "United Kingdom", "British citizens", "イギリス", "영국", "unilateral", "eu", True, "2026-02-17"),
     C("canada", "Canada", "Canadians", "カナダ", "캐나다", "unilateral", "am", True, "2026-02-17"),
@@ -147,6 +148,8 @@ SOURCES = {
                     "url": "https://se.china-embassy.gov.cn/lstz/202511/t20251110_11750027.htm"},
     "mfa_uk_ca": {"title": "Ministry of Foreign Affairs: UK and Canada added (15 Feb 2026)",
                   "url": "https://cs.mfa.gov.cn/gyls/lsgz/fwxx/202602/t20260215_11860470.shtml"},
+    "mfa_extend_2028": {"title": "Ministry of Foreign Affairs: unilateral visa-free policy for 49 countries extended to 31 Dec 2028 (1 Dec 2026)",
+                       "url": "https://www.fmprc.gov.cn/wjbzwfwpt/kzx/tzgg/202612/t20261201_12070696.html"},
     "mfa_russia": {"title": "Ministry of Foreign Affairs: Russia trial extended to 31 Dec 2027 (20 May 2026)",
                    "url": "https://www.mfa.gov.cn/wjbzwfwpt/kzx/tzgg/202605/t20260520_11914502.html"},
     "mfa_mutual": {"title": "Ministry of Foreign Affairs: mutual visa exemption agreements",
