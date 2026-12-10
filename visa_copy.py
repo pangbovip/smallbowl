@@ -42,9 +42,13 @@ EXPIRY = {
     "ko": ("업데이트: 중국이 이 무비자 정책을 {end}까지 연장했습니다.",
            "2026년 12월 1일 외교부는 49개국에 대한 일방적 무비자 정책을 2028년 12월 31일 24시까지 연장한다고 발표했습니다. 마지막 확인일: {checked}."),
 }
+# Fingerprint waiver / reduced visa fees. Extended to FEE_END by the Chinese consulates general in Toronto and Vancouver
+# (notices of 9 and 10 Dec 2026). Those notices cover their own consular districts, so the wording says so.
 FEE_EXPIRY = {
-    "en": "Heads-up: the fingerprint waiver and reduced visa fees are currently set to end on {end}. Applying after that? Check the current fee and requirements with the visa center when you apply.",
+    "en": "Update: the Chinese Consulates General in Toronto and Vancouver have extended the fingerprint waiver and reduced visa fees to {end}. Other Chinese missions may follow their own notices, so check the current fee and requirements with the visa center where you apply.",
 }
+FEE_CA_CLAUSE = (" (per notices from the Chinese Consulates General in Toronto, 9 December 2026, and Vancouver, "
+                 "10 December 2026; rules can differ by consular district)")
 
 
 def expiry_box(lang, D, fmt_date, e):
@@ -212,13 +216,14 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
 </tbody></table></div>
 <p class="note">Many travellers use a flight to Hong Kong or Macau as the onward leg. The official rule says "third country or region"; confirm with your airline before you book, because it checks your eligibility at check-in.</p>
 <h2>Staying longer, or flying round-trip?</h2>
-<p>Apply for a tourist (L) visa at a Chinese embassy, consulate or visa application service center before you fly. For single and double-entry visas of up to 180 days, fingerprints are currently waived and fees are reduced until 31 December 2026.</p>
+<p>Apply for a tourist (L) visa at a Chinese embassy, consulate or visa application service center before you fly. For single and double-entry visas of up to 180 days, fingerprints are currently waived and fees are reduced until %s%s.</p>
 %s
 %s
 <h2>Show this at the counter</h2>
 %s
 <p>Full rules, the list of %d provinces and all 57 eligible passports: <a href="/visa/240-hour-transit.html">240-hour visa-free transit, explained</a>.</p>
 </section>""" % (D.TRANSIT_PORTS, D.TRANSIT_PROVINCES, e(n), e(n), e(n), e(n), e(n),
+                 e(fmt_date(D.FEE_END, "en")), e(FEE_CA_CLAUSE),
                  fee_note(D, fmt_date, e), _asean_note_en(c), say_cards("en", ["transit", "hotel"]), D.TRANSIT_PROVINCES))
         faqs = [
             ("Can %s visit China visa-free on a round-trip ticket?" % dem, "No. For 240-hour transit the onward flight must go to a different country or region from the one you arrived from. A return flight home works only if you arrived from somewhere else."),
@@ -226,7 +231,7 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
             ("Can I travel around China on 240-hour transit?", "Yes, within the permitted areas of %d provinces and municipalities, including Beijing, Shanghai, Guangdong, Sichuan and Yunnan. You can move between them." % D.TRANSIT_PROVINCES),
             ("What passport validity do %s need?" % dem, "At least 3 months for 240-hour transit."),
         ]
-        srcs = ["nia_transit", "transit_faq", "transit_areas", "arrival_card"] + (["asean_xsbn", "nia_regional"] if c["asean"] or c["slug"] in ("vietnam", "kyrgyzstan") else [])
+        srcs = ["nia_transit", "transit_faq", "transit_areas", "arrival_card", "ca_toronto_fingerprint", "ca_vancouver_fee"] + (["asean_xsbn", "nia_regional"] if c["asean"] or c["slug"] in ("vietnam", "kyrgyzstan") else [])
 
     else:  # visa
         title = "Do %s need a visa for China? Yes: your options in 2026" % dem
@@ -240,20 +245,21 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
         body.append("""<section class="prose">
 <h2>Your options</h2>
 <ul>
-<li><strong>Tourist (L) visa.</strong> Apply at a Chinese embassy, consulate or Chinese visa application service center in your country. For single and double-entry visas of up to 180 days, fingerprints are currently waived and fees reduced until 31 December 2026.</li>
+<li><strong>Tourist (L) visa.</strong> Apply at a Chinese embassy, consulate or Chinese visa application service center in your country. For single and double-entry visas of up to 180 days, fingerprints are currently waived and fees reduced until %s%s.</li>
 <li><strong>24-hour direct transit.</strong> Any nationality can transit through a Chinese airport within 24 hours without a visa, but must stay in the port area.</li>
 %s
 </ul>
 %s
 <p class="note">Lists change. %s could be added to a visa-free or transit list; this page is checked against official announcements and was last checked on %s.</p>
-</section>""" % (_asean_li_en(c), fee_note(D, fmt_date, e), e(n), e(checked)))
+</section>""" % (e(fmt_date(D.FEE_END, "en")), e(FEE_CA_CLAUSE),
+                 _asean_li_en(c), fee_note(D, fmt_date, e), e(n), e(checked)))
         faqs = [
             ("Can %s use China's 240-hour visa-free transit?" % dem, "No. As of %s, %s is not among the 57 eligible countries." % (checked, n)),
             ("Is there any visa-free way for %s to enter China?" % dem,
              "Only 24-hour direct transit, staying in the airport or port area%s." % (", or an organised ASEAN tour group to Guilin or Xishuangbanna" if c["asean"] else "")),
             ("Where do %s apply for a China visa?" % dem, "At a Chinese embassy or consulate, or a Chinese visa application service center, in the country where you live."),
         ]
-        srcs = ["nia_unilateral", "nia_transit", "mfa_mutual", "arrival_card"] + (["asean_xsbn", "nia_regional"] if c["asean"] else [])
+        srcs = ["nia_unilateral", "nia_transit", "mfa_mutual", "arrival_card", "ca_toronto_fingerprint", "ca_vancouver_fee"] + (["asean_xsbn", "nia_regional"] if c["asean"] else [])
 
     faq_html, faq_ld = faq_block("en", faqs)
     body.append(faq_html)

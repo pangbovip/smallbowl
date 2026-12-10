@@ -5,7 +5,7 @@
 CHECKED = "2026-12-08"
 UNILATERAL_END = "2028-12-31"      # 49 of the 50 countries (incl. Russia); MFA notice 1 Dec 2026
 RUSSIA_END = "2028-12-31"          # Russia is in the 49; was 2027-12-31 before the Dec 2026 extension
-FEE_END = "2026-12-31"             # fingerprint waiver and reduced visa fees for visa applicants (separate policy)
+FEE_END = "2027-12-31"             # fingerprint waiver and reduced visa fees for visa applicants (separate policy); per Canadian consulates' notices of 9-10 Dec 2026
 TRANSIT_PORTS = 65
 TRANSIT_PROVINCES = 24
 
@@ -168,6 +168,10 @@ SOURCES = {
                      "url": "https://www.nia.gov.cn/n741440/n741577/c1699641/content.html"},
     "asean_xsbn": {"title": "State Council: ASEAN tour groups visa-free in Xishuangbanna (Feb 2025)",
                    "url": "https://www.gov.cn/zhengce/zhengceku/202502/content_7003054.htm"},
+    "ca_toronto_fingerprint": {"title": "Chinese Consulate General in Toronto: notice extending the fingerprint waiver to 31 Dec 2027 (9 Dec 2026)",
+                              "url": "https://toronto.china-consulate.gov.cn/lsfw/HQGR/50/202612/t20261209_12075665.htm"},
+    "ca_vancouver_fee": {"title": "Chinese Consulate General in Vancouver: notice extending the reduced visa fees to 31 Dec 2027 (10 Dec 2026)",
+                         "url": "https://vancouver.china-consulate.gov.cn/tztg/202612/t20261210_12076389.htm"},
     "arrival_card": {"title": "Chinese Consulate in Barcelona: online arrival card and 2026 measures",
                      "url": "https://barcelona.china-consulate.gov.cn/gdxw/202603/t20260330_11883678.htm"},
 }
