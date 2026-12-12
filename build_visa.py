@@ -20,6 +20,7 @@ SITE = "https://chinavisit.org"
 ASSET_V = "20261024h"
 # Bump when the page templates change (sitemap lastmod). CHECKED in visa_data.py is the policy-check date.
 PAGES_UPDATED = "2026-10-08"
+VISA_APPLICATION_COPY_UPDATED = "2026-12-12"
 LANGS = ("en", "ja", "ko")
 HOME = {"en": "/", "ja": "/ja.html", "ko": "/ko.html"}
 HUB = {"en": "/visa/", "ja": "/ja/visa/", "ko": "/ko/visa/"}
@@ -308,7 +309,12 @@ def write_sitemap():
     home_alts = {"en": "/", "ja": "/ja.html", "ko": "/ko.html"}
     entries = [(p, home_alts, max(kept.get(p, ""), G.UPDATED)) for p in ("/", "/ja.html", "/ko.html")]
     entries += [(p, alts, G.UPDATED) for p, alts in G.entries()]
-    entries += [(p, alts, max(D.CHECKED, PAGES_UPDATED)) for p, alts in visa_entries()]
+    updated_application_paths = {
+        country_url("en", c["slug"]) for c in D.COUNTRIES if c["scheme"] in ("visa", "transit")
+    }
+    entries += [(p, alts, max(D.CHECKED, PAGES_UPDATED, kept.get(p, ""),
+                              VISA_APPLICATION_COPY_UPDATED if p in updated_application_paths else ""))
+                for p, alts in visa_entries()]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for p, alts, lastmod in entries:
