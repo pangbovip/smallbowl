@@ -262,10 +262,16 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
         elif c["slug"] == "india":
             apply_copy = INDIA_INTAKE
             local_sources = ["india_intake"]
-        body.append(verdict_html("is-visa", "签", "%s passport · ordinary" % n, "Yes. Apply for a visa before you fly.",
+        body.append(verdict_html("is-visa", "签", "%s passport · ordinary" % n, "Yes, unless you visit only Hainan." if c["slug"] in ("laos", "nepal") else "Yes. Apply for a visa before you fly.",
             "As of %s, %s is not on China's 30-day visa-free list, has no mutual exemption agreement for ordinary passports, "
             "and is not among the 57 countries eligible for 240-hour transit." % (e(checked), e(n)),
             [(visa_chip, "for tourism"), ("24 h", "airside transit only"), ("57", "transit countries (not incl. %s)" % n)], e))
+        hainan = c["slug"] in ("laos", "nepal")
+        hainan_detail = 'Since 18 December 2026, ordinary passport holders from %s can enter China through a port in Hainan without a visa and stay in Hainan Province for up to 30 days. This covers short visits for tourism, business, visits, seeing family or friends, exhibitions, medical treatment and sports competitions. Work, study, journalism and other activities that need prior approval still require a visa before travel. From 1 February 2027, eligible visitors can also enter through Guangzhou Baiyun International Airport and take a domestic flight to Hainan within 24 hours.' % n if hainan else ""
+        if hainan:
+            local_sources = local_sources + ["nia_hainan_2026"]
+            body.append('<p class="note" role="note"><strong>Exception for trips only to Hainan.</strong> %s This exemption does not cover travel beyond Hainan.</p>' % e(hainan_detail))
+
         body.append("""<section class="prose">
 <h2>Your options</h2>
 <ul>
@@ -280,7 +286,8 @@ def _country_en(c, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sour
         faqs = [
             ("Can %s use China's 240-hour visa-free transit?" % dem, "No. As of %s, %s is not among the 57 eligible countries." % (checked, n)),
             ("Is there any visa-free way for %s to enter China?" % dem,
-             "Only 24-hour direct transit, staying in the airport or port area%s." % (", or an organised ASEAN tour group to Guilin or Xishuangbanna" if c["asean"] else "")),
+             ("Yes. " + hainan_detail + " Other visa-free options: 24-hour direct transit, staying in the airport or port area%s." if hainan else
+              "Only 24-hour direct transit, staying in the airport or port area%s.") % (", or an organised ASEAN tour group to Guilin or Xishuangbanna" if c["asean"] else "")),
             ("Where do %s apply for a China visa?" % dem, "At a Chinese embassy or consulate, or a Chinese visa application service center, in the country where you live."),
         ]
         srcs = ["nia_unilateral", "nia_transit", "mfa_mutual", "arrival_card", "biometrics_2027"] + local_sources + (["asean_xsbn", "nia_regional"] if c["asean"] else [])
@@ -410,7 +417,7 @@ HUB_T = {
         th_c="Passport", th_since="Since", th_end="Ends", th_tr="240h transit", th_stay="Stay", yes="Yes", no="No", noend="No end date",
         unclear="Ecuador and Tonga also have mutual agreements, but we could not confirm their current terms for ordinary passports. Ask the Chinese embassy.",
         other="Other visa-free schemes", other_body="""<ul>
-<li><strong>Hainan:</strong> 61 nationalities can visit Hainan island only, visa-free for 30 days.</li>
+<li><strong>Hainan:</strong> 81 nationalities can visit Hainan island only, visa-free for 30 days. On 18 December 2026, 20 countries were added, including Laos and Nepal. From 1 February 2027, eligible visitors may also enter through Guangzhou Baiyun International Airport and fly to Hainan within 24 hours. <a href="https://www.nia.gov.cn/n897453/c1832164/content.html" rel="noopener" target="_blank">National Immigration Administration</a></li>
 <li><strong>Cruise groups:</strong> foreign tour groups arriving by cruise ship at 13 port cities can stay up to 15 days, as long as they leave on the same ship.</li>
 <li><strong>ASEAN tour groups:</strong> up to 6 days in Guilin or Xishuangbanna.</li>
 <li><strong>Tour groups from Hong Kong or Macau:</strong> any nationality, up to 144 hours in the Pearl River Delta cities and Shantou.</li>
@@ -440,7 +447,7 @@ HUB_T = {
         th_c="パスポート", th_since="開始", th_end="期限", th_tr="240時間", th_stay="滞在", yes="可", no="不可", noend="期限なし",
         unclear="エクアドルとトンガも相互免除協定がありますが、一般旅券の現在の条件を公式に確認できませんでした。中国大使館にお問い合わせください。",
         other="その他のビザ免除制度", other_body="""<ul>
-<li><strong>海南島</strong>：61か国の国籍者は、海南島内に限り30日ビザなし。</li>
+<li><strong>海南島</strong>：81か国の国籍者は、海南島内に限り30日ビザなし。2026年12月18日にラオス、ネパールなど20か国が追加されました。2027年2月1日からは、対象者が広州白雲国際空港から入国し、24時間以内に国内線で海南島へ向かうこともできます。<a href="https://www.nia.gov.cn/n897453/c1832164/content.html" rel="noopener" target="_blank">国家移民管理局</a></li>
 <li><strong>クルーズ団体</strong>：13の港湾都市にクルーズ船で着く外国人団体は、同じ船で出国するなら最大15日。</li>
 <li><strong>ASEAN団体</strong>：桂林または西双版納に最大6日。</li>
 <li><strong>香港・マカオ発の団体</strong>：国籍を問わず、珠江デルタの都市と汕頭に最大144時間。</li>
@@ -470,7 +477,7 @@ HUB_T = {
         th_c="여권", th_since="시작", th_end="기한", th_tr="240시간", th_stay="체류", yes="가능", no="불가", noend="기한 없음",
         unclear="에콰도르와 통가도 상호 면제 협정이 있지만, 일반여권의 현재 조건을 공식적으로 확인하지 못했습니다. 중국대사관에 문의하세요.",
         other="그 밖의 무비자 제도", other_body="""<ul>
-<li><strong>하이난</strong>: 61개국 국적자는 하이난섬 안에서만 30일 무비자.</li>
+<li><strong>하이난</strong>: 81개국 국적자는 하이난섬 안에서만 30일 무비자. 2026년 12월 18일에 라오스, 네팔 등 20개국이 추가됐습니다. 2027년 2월 1일부터는 해당 국가의 방문객이 광저우 바이윈 국제공항으로 입국해 24시간 이내에 국내선으로 하이난에 갈 수도 있습니다. <a href="https://www.nia.gov.cn/n897453/c1832164/content.html" rel="noopener" target="_blank">국가이민관리국</a></li>
 <li><strong>크루즈 단체</strong>: 13개 항구 도시에 크루즈로 도착한 외국인 단체는 같은 배로 출국하면 최대 15일.</li>
 <li><strong>아세안 단체</strong>: 구이린 또는 시솽반나에 최대 6일.</li>
 <li><strong>홍콩·마카오 출발 단체</strong>: 국적 무관, 주강 삼각주 도시와 산터우에 최대 144시간.</li>
@@ -579,10 +586,15 @@ def hub(lang, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sources, 
     faq_html, faq_ld = faq_block(lang, T["faqs"])
     parts.append(faq_html)
     parts.append(cta(lang))
-    parts.append(sources(lang, ["nia_unilateral", "mfa_extend_2028", "embassy_faq", "mfa_mutual", "nia_mutual", "nia_transit", "nia_regional"]))
+    parts.append(sources(lang, ["nia_unilateral", "nia_hainan_2026", "mfa_extend_2028", "embassy_faq", "mfa_mutual", "nia_mutual", "nia_transit", "nia_regional"]))
 
     js_strings = {k: T["v"][k] for k in T["v"]}
     js_strings.update(more=T["more"], stamp=STAMP, cls=VCLASS)
+    js_strings["hainan"] = {
+        "en": "Since 18 December 2026, ordinary passport holders can visit Hainan only, visa-free for up to 30 days.",
+        "ja": "2026年12月18日から、一般旅券所持者は海南島内に限り、30日以内ならビザなしで滞在できます。",
+        "ko": "2026년 12월 18일부터 일반 여권 소지자는 하이난섬 안에서만 최대 30일간 무비자로 체류할 수 있습니다.",
+    }[lang]
     parts.append("""<script>
 (function () {
   var DATA = %s, S = %s, sel = document.getElementById("passport"), out = document.getElementById("checkerOut");
@@ -592,6 +604,7 @@ def hub(lang, D, BY, country_url, fmt_date, say_cards, faq_block, cta, sources, 
     if (!r) { out.innerHTML = ""; return; }
     var key = {unilateral: "uni", mutual: "mut", transit: "tr", visa: "visa"}[r[2]];
     var ans = S[key].replace("{stay}", r[3]), det = S[key + "_d"].replace("{end}", r[4]);
+    if (r[0] === "laos" || r[0] === "nepal") { det += (det ? " " : "") + S.hainan; }
     out.innerHTML = '<div class="verdict ' + S.cls[r[2]] + '"><span class="verdict-stamp" aria-hidden="true">' + S.stamp[r[2]] + '</span>' +
       '<p class="verdict-kicker">' + esc(r[1]) + '</p><p class="verdict-answer">' + esc(ans) + '</p><p class="verdict-detail">' + esc(det) + '</p>' +
       '<a class="more" href="' + r[5] + '">' + esc(S.more) + '</a></div>';

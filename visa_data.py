@@ -164,6 +164,8 @@ SOURCES = {
                            "url": "https://english.www.gov.cn/news/202511/04/content_WS69094ae0c6d00ca5f9a07472.html"},
     "transit_areas": {"title": "Chinese Embassy in Canada: 240-hour transit ports and permitted areas",
                       "url": "https://ca.china-embassy.gov.cn/lsyw/lszj/mqzc00/gjmq00/202501/t20250110_11530399.htm"},
+    "nia_hainan_2026": {"title": "National Immigration Administration: Hainan visa-free policy expanded to 81 countries (18 Dec 2026)",
+                        "url": "https://www.nia.gov.cn/n897453/c1832164/content.html"},
     "nia_regional": {"title": "National Immigration Administration: regional visa-free schemes (20 Aug 2026)",
                      "url": "https://www.nia.gov.cn/n741440/n741577/c1699641/content.html"},
     "asean_xsbn": {"title": "State Council: ASEAN tour groups visa-free in Xishuangbanna (Feb 2025)",
