@@ -1,0 +1,12 @@
+/* Compact above-article hotel CTA, preserving the original booking links. */
+.hotel-quick { display:grid; gap:10px; background:var(--paper); border:1px solid var(--line); border-left:5px solid var(--tea); border-radius:10px; padding:16px 18px; margin:0 0 20px; box-shadow:var(--shadow); }
+.hotel-quick h2 { font-size:clamp(1.15rem,2.5vw,1.45rem); font-weight:800; margin:0; }
+.hotel-quick p { margin:0; color:var(--ink-2); }
+.hotel-quick-links { display:flex; flex-wrap:wrap; gap:8px; }
+.hotel-quick-links a { flex:1 1 120px; justify-content:center; text-align:center; min-height:44px; white-space:normal; }
+.hotel-quick-links a[data-hotel-provider="whatsapp"] { background:#128C7E; border-color:#128C7E; color:white; }
+.hotel-quick-note { font-size:.84rem; }
+@media(max-width:540px) {
+  .hotel-quick-links { display:grid; grid-template-columns:1fr 1fr; }
+  .hotel-quick-links a[data-hotel-provider="whatsapp"] { grid-column:1/-1; }
+}

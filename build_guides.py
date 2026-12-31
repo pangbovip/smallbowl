@@ -402,9 +402,37 @@ AFF = {
 }
 
 
+
+HOTEL_CTA = {
+    "en": ("Find a hotel in China", "Compare live hotel prices or ask us for booking help.", "WhatsApp booking help"),
+    "ja": ("中国のホテルを探す", "宿泊料金を比較するか、予約についてご相談ください。", "WhatsAppで予約相談"),
+    "ko": ("중국 호텔 찾기", "호텔 요금을 비교하거나 예약 도움을 요청하세요.", "WhatsApp 예약 상담"),
+}
+
+
+def track_attrs(provider, lang, placement):
+    return ' data-hotel-provider="%s" data-hotel-lang="%s" data-hotel-placement="%s"' % (provider, lang, placement)
+
+
+def hotel_quick_cta(lang, doc):
+    h, desc, wa_label = HOTEL_CTA[lang]
+    a = AFF[lang]
+    wa = doc["whatsapp"]
+    wa_href = "https://wa.me/%s?text=%s" % (WHATSAPP_NUMBER, quote(wa["msg"]))
+    def link(k, label, href, rel):
+        return '<a class="btn" href="%s" target="_blank" rel="%s"%s>%s</a>' % (e(href), rel, track_attrs(k, lang, "top"), e(label))
+    return ('<aside class="hotel-quick" id="hotel-booking" aria-labelledby="hotel-quick-title">'
+            '<h2 id="hotel-quick-title">%s</h2><p>%s</p><div class="hotel-quick-links">%s%s%s</div>'
+            '<p class="hotel-quick-note">%s <a href="%s">%s</a></p></aside>'
+            % (e(h), e(desc), link("trip", "Trip.com", AFFILIATE_LINKS["trip"], "sponsored nofollow noopener"),
+               link("agoda", "Agoda", AFFILIATE_LINKS["agoda"], "sponsored nofollow noopener"),
+               link("whatsapp", wa_label, wa_href, "noopener"),
+               e(a["note"]), DISCLOSURE_PATH[lang], e(a["more"])))
+
+
 def ota_html(lang):
     a = AFF[lang]
-    btn = lambda k, n: '<a class="btn" href="%s" target="_blank" rel="sponsored nofollow noopener">%s</a>' % (e(AFFILIATE_LINKS[k]), n)
+    btn = lambda k, n: '<a class="btn" href="%s" target="_blank" rel="sponsored nofollow noopener"%s>%s</a>' % (e(AFFILIATE_LINKS[k]), track_attrs(k, lang, "body"), n)
     return ('<aside class="g-wa g-ota"><div><h2>%s</h2><p>%s</p><p class="g-ota-note"><small>%s <a href="%s">%s</a></small></p></div>'
             '<div class="g-ota-btns">%s %s</div></aside>'
             % (e(a["self_h"]), e(a["self_p"]), e(a["note"]), DISCLOSURE_PATH[lang], e(a["more"]), btn("trip", "Trip.com"), btn("agoda", "Agoda")))
@@ -418,7 +446,7 @@ def disclosure_page(lang):
                        [(V.UI[lang]["home"], HOME[lang]), (a["title"], path)], "/images/logo-512.png")
 
 
-def whatsapp_cta_html(lang, doc, heading=None):
+def whatsapp_cta_html(lang, doc, heading=None, hotel=False):
     wa = doc.get("whatsapp") if doc else None
     if not wa:
         return ""
@@ -426,8 +454,8 @@ def whatsapp_cta_html(lang, doc, heading=None):
     href = "https://wa.me/%s?text=%s" % (WHATSAPP_NUMBER, quote(wa["msg"]))
     return ('<aside class="g-wa"><div><h2>%s</h2><p>%s</p>'
             '<p class="g-wa-num"><span class="g-wa-label">%s</span> <span>%s</span></p></div>'
-            '<a class="btn btn-seal" href="%s" target="_blank" rel="noopener">%s</a></aside>'
-            % (e(heading or wa["h"]), e(wa["p"]), e(u["wa_label"]), e(u["wa_number"]), e(href), e(wa["btn"])))
+            '<a class="btn btn-seal" href="%s" target="_blank" rel="noopener"%s>%s</a></aside>'
+            % (e(heading or wa["h"]), e(wa["p"]), e(u["wa_label"]), e(u["wa_number"]), e(href), track_attrs("whatsapp", lang, "body") if hotel else "", e(wa["btn"])))
 
 
 def cta_html(lang):
@@ -476,7 +504,7 @@ def shell(lang, path, title, desc, body, alternates, graph, crumbs, og_image):
 <meta name="theme-color" content="#F1F3EE">
 <link rel="stylesheet" href="/style.css?v={v}">
 <link rel="stylesheet" href="/visa.css?v={v}">
-<script type="application/ld+json">{graph}</script>
+{hotel_css}<script type="application/ld+json">{graph}</script>
 </head>
 <body>
 <header class="top">
@@ -500,7 +528,7 @@ def shell(lang, path, title, desc, body, alternates, graph, crumbs, og_image):
 </body>
 </html>
 """.format(lang=lang, title=e(title), desc=e(desc), site=SITE, path=path, alts=V.alt_links_html(alternates), fonts=V.font_links(lang),
-           og_image=og_image, v=V.ASSET_V, graph=json.dumps(graph, ensure_ascii=False).replace("</", "<\\/"), home=HOME[lang], svg=V.BRAND_SVG,
+           og_image=og_image, v=V.ASSET_V, hotel_css='<link rel="stylesheet" href="/hotel-cta.css?v=1">\n' if path.endswith("/cheaper-hotel-booking-china.html") else "", graph=json.dumps(graph, ensure_ascii=False).replace("</", "<\\/"), home=HOME[lang], svg=V.BRAND_SVG,
            nav=V.nav_html(lang, "guide"), switch=V.switch_html(lang, alternates, HUB), crumb=crumb, body=body,
            home_t=e(V.UI[lang]["home"]), hub=HUB[lang], hub_t=e(UI[lang]["guides"]), visa=V.HUB[lang], visa_t=e(V.UI[lang]["hub"]),
            legal=e(t["foot.legal"]), aff=DISCLOSURE_PATH[lang], aff_t=e(AFF[lang]["foot"]), overlay=V.say_overlay_html(lang))
@@ -533,9 +561,9 @@ def article(lang, g):
         lede = main_app["what"]
     else:
         lede = t["apps.sub"]
-    head = ['<header class="v-head"><p class="g-kicker"><span class="g-mark">%s</span>%s</p><h1>%s</h1><p class="lede">%s</p>'
+    head = ['<header class="v-head"><p class="g-kicker"><span class="g-mark">%s</span>%s</p><h1>%s</h1>%s<p class="lede">%s</p>'
             '<p class="checked"><time datetime="%s">%s</time></p></header>' % (
-                e(g["mark"]), e(CONTENT[lang]["cityNames"][c["city"]]) if c else e(u["guides"]), e(h1), e(lede), UPDATED,
+                e(g["mark"]), e(CONTENT[lang]["cityNames"][c["city"]]) if c else e(u["guides"]), e(h1), hotel_quick_cta(lang, doc) if g["id"] == "hotel" else "", e(lede), UPDATED,
                 e(u["published"].format(d=date)))]
     parts = []
     if c:
@@ -556,7 +584,7 @@ def article(lang, g):
             parts.append('<section class="prose">%s</section>' % "".join(prose))
             if g["id"] == "hotel":
                 parts.append(ota_html(lang))
-            parts.append(whatsapp_cta_html(lang, doc, AFF[lang]["wa_h"] if g["id"] == "hotel" else None))
+            parts.append(whatsapp_cta_html(lang, doc, AFF[lang]["wa_h"] if g["id"] == "hotel" else None, hotel=g["id"] == "hotel"))
             prose = []
         prose.append('<h2>%s</h2><p class="note g-mistake">%s</p>' % (e(u["mistake"]), e(doc["mistake"])))
         prose.append('<h2>%s</h2>%s' % (e(u["say"]), say_card(doc["say"], lang)))
@@ -588,6 +616,8 @@ def article(lang, g):
     parts.append(related_html(lang, g))
     parts.append(visa_html(lang))
     body = '<article class="g-article">%s%s</article>' % ("".join(head), "\n".join(p for p in parts if p))
+    if g["id"] == "hotel":
+        body += '<script defer src="/hotel-tracking.js?v=1"></script>'
 
     crumbs = [(V.UI[lang]["home"], HOME[lang]), (u["guides"], HUB[lang]), (label(lang, g["id"]), path)]
     img = SITE + ("/images/%s.jpg" % c["id"] if c else "/images/tiantan.jpg")
