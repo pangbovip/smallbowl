@@ -1,9 +1,8 @@
 /* No cookies, visitor identifiers, booking details or destinations are sent.
-   Direct links always work. Register hotel_outbound in Cloudflare Zaraz
-   OR activate the first-party collector after its Worker route is deployed. */
+   Direct links always work. Anonymous click events go to the dedicated Worker. */
 (function () {
   'use strict';
-  const endpoint = ''; // Set to '/api/hotel-click' only after verifying the collector.
+  const endpoint = 'https://chinavisit-hotel-clicks.pangbo-vip.workers.dev/api/hotel-click';
   const providers = new Set(['trip', 'agoda', 'whatsapp']);
   const languages = new Set(['en', 'ja', 'ko']);
   const placements = new Set(['top', 'body']);

@@ -617,7 +617,7 @@ def article(lang, g):
     parts.append(visa_html(lang))
     body = '<article class="g-article">%s%s</article>' % ("".join(head), "\n".join(p for p in parts if p))
     if g["id"] == "hotel":
-        body += '<script defer src="/hotel-tracking.js?v=1"></script>'
+        body += '<script defer src="/hotel-tracking.js?v=2"></script>'
 
     crumbs = [(V.UI[lang]["home"], HOME[lang]), (u["guides"], HUB[lang]), (label(lang, g["id"]), path)]
     img = SITE + ("/images/%s.jpg" % c["id"] if c else "/images/tiantan.jpg")
