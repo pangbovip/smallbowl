@@ -1,0 +1,11 @@
+name = "chinavisit-hotel-clicks"
+main = "worker.mjs"
+compatibility_date = "2026-12-31"
+workers_dev = false
+routes = [
+  { pattern = "chinavisit.org/api/hotel-click", zone_name = "chinavisit.org" },
+  { pattern = "www.chinavisit.org/api/hotel-click", zone_name = "chinavisit.org" }
+]
+[[analytics_engine_datasets]]
+binding = "HOTEL_CLICKS"
+dataset = "chinavisit_hotel_clicks"
