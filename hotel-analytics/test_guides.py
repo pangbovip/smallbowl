@@ -35,6 +35,6 @@ for lang in ("en","ja","ko"):
         assert a["target"]=="_blank"
         if a["data-hotel-provider"]!="whatsapp": assert "sponsored" in a["rel"]
     assert html.index('id="hotel-booking"')<html.index('class="lede"')
-    assert html.count('hotel-tracking.js?v=1')==1
+    assert html.count('hotel-tracking.js?v=2')==1
     assert html.count('hotel-cta.css?v=1')==1
 print("Verified EN/JA/KO: six tagged links per page, original targets and disclosure, above-intro CTA.")
